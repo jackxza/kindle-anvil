@@ -1,0 +1,16 @@
+{
+	"items": [
+	{
+		"name": "Anvil",
+		"priority": -996,
+		"items": [
+		{
+			"name": "Check Wi-Fi tools (writes log)",
+			"priority": 1,
+			"action": "bin/probe.sh",
+			"exitmenu": false
+		}
+		]
+	}
+	]
+}

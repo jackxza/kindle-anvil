@@ -1,0 +1,22 @@
+{
+	"items": [
+	{
+		"name": "Disable Ads",
+		"priority": -997,
+		"items": [
+		{
+			"name": "Disable ads and reboot",
+			"priority": 1,
+			"action": "bin/disable_ads.sh",
+			"exitmenu": true
+		},
+		{
+			"name": "Log ad status (no changes)",
+			"priority": 2,
+			"action": "bin/status.sh",
+			"exitmenu": false
+		}
+		]
+	}
+	]
+}
