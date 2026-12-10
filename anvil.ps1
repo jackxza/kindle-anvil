@@ -115,14 +115,18 @@ function Get-Download($repo, [string]$work) {
     $files = @(); $kind = 'source'
     if ($rel) {
         $tag = $rel.tag_name
-        $desktop = '(?i)(windows|win32|win64|linux|macos|darwin|x86|amd64|arm64|aarch64|\.exe|\.msi|\.dmg|\.deb|\.apk|\.tar)'
+        $desktop = '(?i)(windows|win32|win64|linux|macos|darwin|x86|amd64|arm64|aarch64|kobo|remarkable|nook|\.exe|\.msi|\.dmg|\.deb|\.apk|\.tar)'
         $zips = @($rel.assets | Where-Object { $_.name -like '*.zip' -and $_.name -notmatch $desktop })
         $bins = @($rel.assets | Where-Object { $_.name -like '*.bin' })
         if ($Asset) { $zips = @($rel.assets | Where-Object { $_.name -like '*.zip' -and $_.name -match $Asset }) }
         # This Kindle (Paperwhite 3) is soft-float: prefer legacy/armel builds when several exist.
         if ($zips.Count -gt 1 -and -not $Asset) {
-            $soft = @($zips | Where-Object { $_.name -match '(?i)legacy|armel|soft' })
-            if ($soft.Count -ge 1) { $zips = @($soft) + @($zips | Where-Object { $soft -notcontains $_ }) }
+            # order: named soft-float builds, then unmarked builds, hard-float (armhf/hf) builds last
+            $hardRx = '(?i)armhf|hardfloat|hard-float|(^|[-_.])hf([-_.]|$)'
+            $soft   = @($zips | Where-Object { $_.name -match '(?i)legacy|armel|soft' })
+            $hard   = @($zips | Where-Object { $_.name -match $hardRx -and $soft -notcontains $_ })
+            $plain  = @($zips | Where-Object { $soft -notcontains $_ -and $hard -notcontains $_ })
+            $zips   = @($soft) + @($plain) + @($hard)
         }
         if ($zips.Count -gt 1) {
             Say "Several downloads exist: $(($zips | ForEach-Object { $_.name }) -join ', ')" Yellow
@@ -208,7 +212,11 @@ function Save-Manifest($name, $repo, $tag, $plan) {
 
 function Get-Catalog {
     $f = Join-Path $Root 'catalog.json'
-    if (Test-Path $f) { return @(Get-Content $f -Raw | ConvertFrom-Json) }
+    if (Test-Path $f) {
+        # Windows PowerShell 5.1 returns a JSON list as ONE object; assign first, then pipe to split it.
+        $j = Get-Content $f -Raw | ConvertFrom-Json
+        return @($j | ForEach-Object { $_ })
+    }
     return @()
 }
 
@@ -245,6 +253,24 @@ function Invoke-Add([string]$text) {
         Say "Could not work out where $name's files go. Downloaded layout:" Red
         Get-ChildItem $content -Recurse -Depth 2 | Select-Object -First 40 | ForEach-Object { Say "  $($_.FullName.Substring($content.Length))" }
         throw "Unknown layout. Nothing was copied. (Open an issue or add a rule in Get-Plan.)"
+    }
+    # Refuse partial installs: every top-level item in the download must be placed (or be a harmless doc file).
+    $ignore = @('readme*', 'license*', 'licence*', 'changelog*', 'copying*', '.git*', '.github', 'docs', '*.md', '*.txt')
+    $uncovered = @()
+    foreach ($i in Get-ChildItem $content -Force) {
+        $isCovered = $false
+        foreach ($p in $plan) {
+            if ($p.Src -eq $i.FullName -or $p.Src.StartsWith($i.FullName + '\')) { $isCovered = $true; break }
+        }
+        if ($isCovered) { continue }
+        $skip = $false
+        foreach ($g in $ignore) { if ($i.Name -like $g) { $skip = $true; break } }
+        if (-not $skip) { $uncovered += $i.Name }
+    }
+    if ($uncovered.Count -gt 0) {
+        throw ("This package also contains: $($uncovered -join ', '), which Anvil does not know where to put. " +
+               "Installing only part of it would leave it broken, so nothing was copied. " +
+               "(It is probably laid out as a copy of the Kindle's root folder, which Anvil does not support yet.)")
     }
     Show-Plan $plan
     if ($DryRun) { Say 'Dry run: nothing copied to the Kindle.' Green; return }

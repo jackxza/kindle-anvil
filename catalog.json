@@ -6,7 +6,7 @@
   { "name": "kanki",        "repo": "crizmo/KAnki",                      "category": "Productivity", "desc": "Anki-style flashcards" },
   { "name": "kpomo",        "repo": "crizmo/KPomo",                      "category": "Productivity", "desc": "Pomodoro timer" },
   { "name": "kterm",        "repo": "bfabiszewski/kterm",                "category": "Development",  "desc": "E-ink terminal" },
-  { "name": "kinamp",       "repo": "kbarni/KinAMP",                     "category": "Audio",        "desc": "Music player over Bluetooth" },
-  { "name": "lark",         "repo": "kbarni/LARKPlayer",                 "category": "Audio",        "desc": "Audiobook player over Bluetooth" },
+  { "name": "kinamp",       "repo": "kbarni/KinAMP",                     "category": "Audio",        "desc": "Music player over Bluetooth (NOT supported by Anvil yet)" },
+  { "name": "lark",         "repo": "kbarni/LARKPlayer",                 "category": "Audio",        "desc": "Audiobook player over Bluetooth (NOT supported by Anvil yet)" },
   { "name": "hotfixupdater","repo": "KindleTweaks/HotfixUpdater",        "category": "System",       "desc": "Updates the Universal hotfix on the Kindle. Read its warnings first." }
 ]

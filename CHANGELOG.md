@@ -2,6 +2,12 @@
 
 Newest first. Update this with every change.
 
+## 0.4.1 - 2026-12-10
+- Fix: adding an app by catalog name crashed under Windows PowerShell 5.1 (what the double-click launcher uses): the catalog list came back as one object, so `kterm` expanded to every repo. Fixed in anvil.ps1 and anvil-gui.ps1.
+- Fix: build choice for this soft-float Kindle. Never picks Kobo/reMarkable/Nook builds; prefers legacy/armel, then unmarked, then armhf (hard-float) last. kterm now gets `kterm-kindle-2.6.zip`, not the armhf one.
+- Safety: Anvil now refuses a package if part of it can't be placed (e.g. zips laid out as a copy of the Kindle root, like KinAMP and LARK), instead of installing a broken half. KinAMP and LARK are marked unsupported in the catalog. Needs a root-layout rule before they can be added.
+- Dry-run checked all 10 catalog apps under PowerShell 5.1: 8 plan correctly, 2 refused.
+
 ## 0.4.0 - 2026-12-10
 - Manager now recognises apps added by hand: extensions, library scripts (`# Name:` scriptlets + data folder) and MR Package .bin files show as 'Other (removable)' and can be removed after a strong warning. Jailbreak/setup parts (Anvil, Disable Ads, KOReader, MR Installer, OTA rename tool, KUAL hotfix) stay protected. Every other top-level folder is listed read-only with its size so storage adds up (e.g. a 523 MB 'privacy' folder).
 - Reinstalled GnomeGames v1.1 after the Remove test.

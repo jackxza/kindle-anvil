@@ -38,7 +38,11 @@ function Format-Size([int64]$b) {
 
 function Get-Catalog {
     $f = Join-Path $Root 'catalog.json'
-    if (Test-Path $f) { return @(Get-Content $f -Raw | ConvertFrom-Json) }
+    if (Test-Path $f) {
+        # Windows PowerShell 5.1 returns a JSON list as ONE object; assign first, then pipe to split it.
+        $j = Get-Content $f -Raw | ConvertFrom-Json
+        return @($j | ForEach-Object { $_ })
+    }
     return @()
 }
 
