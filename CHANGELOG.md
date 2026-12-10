@@ -2,6 +2,9 @@
 
 Newest first. Update this with every change.
 
+## Unreleased
+- Wi-Fi probe run on the Kindle: curl + HTTPS to GitHub work, unzip present, device is soft-float. On-device installer is feasible.
+
 ## 0.3.0 - 2026-12-10
 - Anvil Manager (`anvil-gui.ps1`, open with `Anvil Manager.cmd`): window showing Kindle storage, every app with its size, Remove for Anvil-installed apps, and Preview-then-install from the catalog or any GitHub address. Other things on the Kindle (KOReader, MR Installer...) are listed read-only.
 - Fix: storage bar crashed (`[math]::Max` picked the 32-bit overload for a 3 GB size). Added `-Dump` and `-SelfTest` modes.

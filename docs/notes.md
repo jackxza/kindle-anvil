@@ -26,3 +26,9 @@ branch is KindleForge 2 and says "Do not use this edition".
 - 2026-12-10: GnomeGames works on the PW3 (first confirmed install).
 - 2026-12-10: KindleFetch is not added, not in the catalog, and the manager has no shortcut for it. It downloads from Anna's Archive, which hosts pirated books. Legal sources worth adding later: Project Gutenberg, Standard Ebooks, Internet Archive public-domain, library loans (Libby). KOReader can browse OPDS catalogs of these.
 
+
+## Wi-Fi probe result (2026-12-10, PW3, fw 5.16.2.1.1)
+- curl at /usr/bin/curl, unzip and sqlite3 present, Wi-Fi CONNECTED, HTTPS to api.github.com returned 200.
+- arch armv7l, **soft-float** (no /lib/ld-linux-armhf.so.3): choose armel / legacy builds.
+- Conclusion: an on-device installer (KUAL menu that downloads from GitHub) is feasible.
+
