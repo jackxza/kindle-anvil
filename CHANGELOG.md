@@ -3,6 +3,8 @@
 Newest first. Update this with every change.
 
 ## 0.4.0 - 2026-12-10
+- On-device Remove confirmed working on the real Kindle (GnomeGames removed: folder, both shortcuts, record). Verified from the PC afterwards.
+- PC tool and Manager now forget an app's record when it was removed on the Kindle (`Sync-Records`), so the two sides stay in step.
 - Tidied the Kindle: removed old KindleForge leftovers (documents/assets, documents/binaries) and the old disable_ads.sh + its .sdr from documents (freed 4.2 MB). KUAL.kual, dictionary and GnomeGames shortcuts kept.
 - On-device manager: KUAL > Anvil now has Refresh list, Storage line, Installed apps (size + Remove for each), Other extensions (read-only sizes), and the Wi-Fi check. Scripts: `refresh.sh` (builds menu.json), `remove.sh`, `noop.sh`.
 - Remove is limited to paths in the app's record, only under extensions/, documents/, mrpackages/, and never touches Anvil, Disable Ads, KOReader, MR Installer or renameotabin. Tested against a fake Kindle folder (protected paths, `..` paths and bad names are refused).

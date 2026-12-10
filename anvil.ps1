@@ -300,7 +300,24 @@ function Invoke-Remove([string]$name) {
     Say "Removed $name." Green
 }
 
+# If an app was removed on the Kindle itself, forget its PC record (nothing from it is left on the Kindle).
+function Sync-Records {
+    $k = Get-KindleRoot
+    if (-not $k -or -not (Test-Path $PkgDir)) { return }
+    foreach ($f in Get-ChildItem $PkgDir -Filter *.json) {
+        $m = Get-Content $f.FullName -Raw | ConvertFrom-Json
+        $left = @($m.items | Where-Object { Test-Path (Join-Path $k $_) })
+        if ($left.Count -eq 0) {
+            Remove-Item $f.FullName -Force
+            $dm = Join-Path $k "extensions\Anvil\packages\$($m.name).txt"
+            if (Test-Path $dm) { Remove-Item $dm -Force }
+            Say "Forgot $($m.name) (it is no longer on the Kindle)" Yellow
+        }
+    }
+}
+
 function Invoke-List {
+    Sync-Records
     if (-not (Test-Path $PkgDir)) { Say 'Nothing installed through Anvil yet.'; return }
     $any = $false
     foreach ($f in Get-ChildItem $PkgDir -Filter *.json) {
@@ -337,6 +354,7 @@ function Invoke-Setup {
     $plan = @(Get-ChildItem $src -Directory | ForEach-Object { New-Item2 $_.FullName "extensions\$($_.Name)" 'KUAL extension' })
     Repair-LineEndings $k $plan
     # give the on-device menu a record of everything Anvil has installed
+    Sync-Records
     if (Test-Path $PkgDir) {
         foreach ($f in Get-ChildItem $PkgDir -Filter *.json) {
             $m = Get-Content $f.FullName -Raw | ConvertFrom-Json

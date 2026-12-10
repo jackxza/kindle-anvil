@@ -49,6 +49,8 @@ function Get-Rows([string]$k) {
         foreach ($f in Get-ChildItem $PkgDir -Filter *.json) {
             $m = Get-Content $f.FullName -Raw | ConvertFrom-Json
             $size = [int64]0
+            $left = @($m.items | Where-Object { Test-Path (Join-Path $k $_) })
+            if ($left.Count -eq 0) { Remove-Item $f.FullName -Force; continue }   # removed on the Kindle itself
             foreach ($i in $m.items) { $managed[$i.ToLower()] = 1; $size += Get-PathSize (Join-Path $k $i) }
             $rows += [pscustomobject]@{ Name = $m.name; Kind = 'Anvil'; Size = $size; Version = $m.tag; Note = $m.repo }
         }
