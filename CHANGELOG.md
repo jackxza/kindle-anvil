@@ -3,6 +3,8 @@
 Newest first. Update this with every change.
 
 ## 0.2.0 - 2026-12-10
+- Installed GnomeGames v1.1 on the Paperwhite 3 (extension + 2 library shortcuts). Not yet confirmed working on the device.
+- Package records use the catalog short name, so `remove gnomegames` works.
 - `catalog.json` + `anvil.ps1 browse`: short names (`add kwordle`) for vetted GitHub pages. KindleFetch deliberately not included.
 - Bug fix: a zip whose single folder is itself a KUAL extension (GnomeGames, Gambatte-K2) was unwrapped, so only the launcher scripts would have been installed. It now installs the whole extension folder.
 - KUAL extensions that ship a `# Name:` shortcut script also get it copied to `documents/` (as the authors instruct).

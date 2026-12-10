@@ -219,6 +219,7 @@ function Invoke-Add([string]$text) {
     if ($hit) { Say "Catalog: $($hit.name) -> $($hit.repo)"; $text = $hit.repo }
     $repo = ConvertTo-Repo $text
     $name = $repo.Name.ToLower()
+    if ($hit) { $name = $hit.name }
     $work = Join-Path $WorkDir $name
     if (Test-Path $work) { Remove-Item $work -Recurse -Force }
     New-Item -ItemType Directory -Force $work | Out-Null
