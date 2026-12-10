@@ -119,6 +119,11 @@ function Get-Download($repo, [string]$work) {
         $zips = @($rel.assets | Where-Object { $_.name -like '*.zip' -and $_.name -notmatch $desktop })
         $bins = @($rel.assets | Where-Object { $_.name -like '*.bin' })
         if ($Asset) { $zips = @($rel.assets | Where-Object { $_.name -like '*.zip' -and $_.name -match $Asset }) }
+        # This Kindle (Paperwhite 3) is soft-float: prefer legacy/armel builds when several exist.
+        if ($zips.Count -gt 1 -and -not $Asset) {
+            $soft = @($zips | Where-Object { $_.name -match '(?i)legacy|armel|soft' })
+            if ($soft.Count -ge 1) { $zips = @($soft) + @($zips | Where-Object { $soft -notcontains $_ }) }
+        }
         if ($zips.Count -gt 1) {
             Say "Several downloads exist: $(($zips | ForEach-Object { $_.name }) -join ', ')" Yellow
             Say "Using '$($zips[0].name)'. Re-run with -Asset <part of name> to choose another (e.g. hf vs legacy = hard-float vs soft-float Kindles)." Yellow
@@ -214,6 +219,14 @@ function Invoke-Browse {
     }
 }
 
+# The on-device Anvil menu removes apps using these small records (one path per line, Unix line endings).
+function Write-DeviceManifest([string]$k, [string]$name, $items) {
+    $d = Join-Path $k 'extensions\Anvil\packages'
+    New-Item -ItemType Directory -Force $d | Out-Null
+    $text = (($items | ForEach-Object { $_ -replace '\\', '/' }) -join "`n") + "`n"
+    [IO.File]::WriteAllBytes((Join-Path $d "$name.txt"), [Text.UTF8Encoding]::new($false).GetBytes($text))
+}
+
 function Invoke-Add([string]$text) {
     $hit = Get-Catalog | Where-Object { $_.name -eq $text.ToLower() } | Select-Object -First 1
     if ($hit) { Say "Catalog: $($hit.name) -> $($hit.repo)"; $text = $hit.repo }
@@ -249,6 +262,7 @@ function Invoke-Add([string]$text) {
     }
     Repair-LineEndings $k $plan
     Save-Manifest $name $repo $dl.Tag $plan
+    Write-DeviceManifest $k $name @($plan | ForEach-Object { $_.Dest })
     Say "Installed $name $($dl.Tag). Eject the Kindle, then look in KUAL / your library." Green
 }
 
@@ -281,6 +295,8 @@ function Invoke-Remove([string]$name) {
         if (Test-Path $p) { Remove-Item $p -Recurse -Force }
     }
     Remove-Item $mf
+    $dm = Join-Path $k "extensions\Anvil\packages\$($name.ToLower()).txt"
+    if (Test-Path $dm) { Remove-Item $dm -Force }
     Say "Removed $name." Green
 }
 
@@ -320,6 +336,14 @@ function Invoke-Setup {
     }
     $plan = @(Get-ChildItem $src -Directory | ForEach-Object { New-Item2 $_.FullName "extensions\$($_.Name)" 'KUAL extension' })
     Repair-LineEndings $k $plan
+    # give the on-device menu a record of everything Anvil has installed
+    if (Test-Path $PkgDir) {
+        foreach ($f in Get-ChildItem $PkgDir -Filter *.json) {
+            $m = Get-Content $f.FullName -Raw | ConvertFrom-Json
+            Write-DeviceManifest $k $m.name @($m.items)
+            Say "Recorded $($m.name) for the on-device menu"
+        }
+    }
     Say 'Done. Eject the Kindle, then open KUAL.' Green
 }
 

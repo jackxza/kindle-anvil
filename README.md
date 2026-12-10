@@ -29,6 +29,15 @@ Plug the Kindle in (it must show up as a drive), open PowerShell in this folder:
 
 Eject the Kindle from Windows before unplugging.
 
+## On the Kindle (no PC needed)
+
+Open **KUAL > Anvil**. Tap **Refresh list** first. You get:
+- **Storage**: used and free space
+- **Installed apps**: each app Anvil installed, with its size and a **Remove** button
+- **Other extensions (read-only)**: sizes of KOReader, MR Installer, etc. (can't be removed here)
+
+Installing new apps still happens from the PC (Anvil Manager or `anvil.ps1`). The Kindle can reach GitHub (checked 2026-12-10), so installing on the Kindle itself is a possible next step.
+
 ## Adding something new later
 
 Just give `add` the GitHub address. Anvil works out where things go:

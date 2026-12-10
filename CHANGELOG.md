@@ -2,7 +2,15 @@
 
 Newest first. Update this with every change.
 
-## Unreleased
+## 0.4.0 - 2026-12-10
+- On-device manager: KUAL > Anvil now has Refresh list, Storage line, Installed apps (size + Remove for each), Other extensions (read-only sizes), and the Wi-Fi check. Scripts: `refresh.sh` (builds menu.json), `remove.sh`, `noop.sh`.
+- Remove is limited to paths in the app's record, only under extensions/, documents/, mrpackages/, and never touches Anvil, Disable Ads, KOReader, MR Installer or renameotabin. Tested against a fake Kindle folder (protected paths, `..` paths and bad names are refused).
+- PC tool writes a record per app to the Kindle (`extensions/Anvil/packages/<name>.txt`); `setup` also records everything already installed.
+- `add` now prefers legacy/armel builds when a release has several (this Kindle is soft-float).
+- Not yet confirmed on the real Kindle screen: Refresh list and Remove.
+
+- Wi-Fi probe run on the Kindle: curl + HTTPS to GitHub work, unzip present, device is soft-float.
+
 - Wi-Fi probe run on the Kindle: curl + HTTPS to GitHub work, unzip present, device is soft-float. On-device installer is feasible.
 
 ## 0.3.0 - 2026-12-10

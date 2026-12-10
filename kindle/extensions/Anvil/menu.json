@@ -5,8 +5,15 @@
 		"priority": -996,
 		"items": [
 		{
-			"name": "Check Wi-Fi tools (writes log)",
+			"name": "Refresh list (tap first)",
 			"priority": 1,
+			"action": "bin/refresh.sh",
+			"exitmenu": false,
+			"refresh": true
+		},
+		{
+			"name": "Check Wi-Fi tools (writes log)",
+			"priority": 2,
 			"action": "bin/probe.sh",
 			"exitmenu": false
 		}
