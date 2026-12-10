@@ -42,35 +42,74 @@ function Get-Catalog {
     return @()
 }
 
-# Everything on the Kindle that Anvil knows about, plus other extensions, with sizes.
+$Protected = @('extensions\anvil', 'extensions\disableads', 'extensions\koreader', 'extensions\mrinstaller', 'extensions\renameotabin')
+
+function New-Row($name, $kind, $size, $version, $note, $paths) {
+    [pscustomobject]@{ Name = $name; Kind = $kind; Size = [int64]$size; Version = $version; Note = $note; Paths = @($paths) }
+}
+
+# Everything on the Kindle: apps Anvil installed, apps added by hand, and the rest (read-only) with sizes.
 function Get-Rows([string]$k) {
     $rows = @(); $managed = @{}
     if (Test-Path $PkgDir) {
         foreach ($f in Get-ChildItem $PkgDir -Filter *.json) {
             $m = Get-Content $f.FullName -Raw | ConvertFrom-Json
-            $size = [int64]0
             $left = @($m.items | Where-Object { Test-Path (Join-Path $k $_) })
             if ($left.Count -eq 0) { Remove-Item $f.FullName -Force; continue }   # removed on the Kindle itself
+            $size = [int64]0
             foreach ($i in $m.items) { $managed[$i.ToLower()] = 1; $size += Get-PathSize (Join-Path $k $i) }
-            $rows += [pscustomobject]@{ Name = $m.name; Kind = 'Anvil'; Size = $size; Version = $m.tag; Note = $m.repo }
+            $rows += New-Row $m.name 'Anvil' $size $m.tag $m.repo @($m.items)
         }
     }
+    # KUAL extensions: Anvil-managed ones are above; protected setup tools are read-only; the rest were added by hand
     $ext = Join-Path $k 'extensions'
     if (Test-Path $ext) {
         foreach ($d in Get-ChildItem $ext -Directory) {
-            if ($managed.ContainsKey("extensions\$($d.Name)".ToLower())) { continue }
-            $rows += [pscustomobject]@{ Name = $d.Name; Kind = 'Other (not managed)'; Size = (Get-PathSize $d.FullName); Version = ''; Note = 'extensions folder' }
+            $rel = "extensions\$($d.Name)"
+            if ($managed.ContainsKey($rel.ToLower())) { continue }
+            if ($Protected -contains $rel.ToLower()) {
+                $rows += New-Row $d.Name 'Other (not managed)' (Get-PathSize $d.FullName) '' 'setup tool, protected' @()
+            } else {
+                $rows += New-Row $d.Name 'Other (removable)' (Get-PathSize $d.FullName) '' 'added by hand' @($rel)
+            }
         }
-    }
-    foreach ($n in 'koreader') {
-        $p = Join-Path $k $n
-        if (Test-Path $p) { $rows += [pscustomobject]@{ Name = "$n (app files)"; Kind = 'Other (not managed)'; Size = (Get-PathSize $p); Version = ''; Note = 'app folder' } }
     }
     $docs = Join-Path $k 'documents'
     if (Test-Path $docs) {
+        # library scripts (scriptlets with a "# Name:" line) added by hand, plus a same-named data folder
+        foreach ($f in Get-ChildItem $docs -File -Filter *.sh) {
+            $rel = "documents\$($f.Name)"
+            if ($managed.ContainsKey($rel.ToLower())) { continue }
+            $head = Get-Content $f.FullName -TotalCount 15 -ErrorAction SilentlyContinue
+            $hit = $head | Select-String '^#\s*Name:\s*(.+)$' | Select-Object -First 1
+            if (-not $hit) { continue }
+            $paths = @($rel); $size = [int64]$f.Length
+            $baseName = [IO.Path]::GetFileNameWithoutExtension($f.Name)
+            $sib = Join-Path $docs $baseName
+            if (Test-Path $sib -PathType Container) { $paths += "documents\$baseName"; $size += Get-PathSize $sib }
+            $rows += New-Row $hit.Matches[0].Groups[1].Value.Trim() 'Other (removable)' $size '' 'library script added by hand' $paths
+        }
         $docSize = Get-PathSize $docs
         foreach ($i in $managed.Keys) { if ($i -like 'documents\*') { $docSize -= Get-PathSize (Join-Path $k $i) } }
-        $rows += [pscustomobject]@{ Name = 'Books and documents'; Kind = 'Info'; Size = [int64]$docSize; Version = ''; Note = 'documents folder' }
+        $rows += New-Row 'Books and documents' 'Info' $docSize '' 'documents folder' @()
+    }
+    # MR Packages (.bin installers). The KUAL booklet hotfix is part of the jailbreak setup: protected.
+    $mrp = Join-Path $k 'mrpackages'
+    if (Test-Path $mrp) {
+        foreach ($f in Get-ChildItem $mrp -File -Filter *.bin) {
+            if ($f.Name -like 'Update_KUALBooklet*') { continue }
+            $rel = "mrpackages\$($f.Name)"
+            if ($managed.ContainsKey($rel.ToLower())) { continue }
+            $rows += New-Row $f.Name 'Other (removable)' $f.Length '' 'installer package added by hand' @($rel)
+        }
+    }
+    # every other top-level folder, so the storage picture adds up (read-only)
+    foreach ($d in Get-ChildItem $k -Directory -Force -ErrorAction SilentlyContinue) {
+        if ($d.Attributes -band ([IO.FileAttributes]::Hidden -bor [IO.FileAttributes]::System)) { continue }
+        if (@('extensions', 'documents') -contains $d.Name) { continue }
+        $label = $d.Name
+        if ($d.Name -eq 'koreader') { $label = 'koreader (app files)' }
+        $rows += New-Row $label 'Other (not managed)' (Get-PathSize $d.FullName) '' 'folder' @()
     }
     return $rows
 }
@@ -127,7 +166,7 @@ $lv.Anchor = 'Top,Left,Bottom'
 $btnRefresh = New-Object Windows.Forms.Button; $btnRefresh.Text = 'Refresh'; $btnRefresh.Location = '12,540'; $btnRefresh.Size = '100,32'; $btnRefresh.Anchor = 'Bottom,Left'
 $btnRemove = New-Object Windows.Forms.Button; $btnRemove.Text = 'Remove selected'; $btnRemove.Location = '120,540'; $btnRemove.Size = '150,32'; $btnRemove.Anchor = 'Bottom,Left'
 $lblHint = New-Object Windows.Forms.Label; $lblHint.Location = '280,546'; $lblHint.Size = '320,22'; $lblHint.Anchor = 'Bottom,Left'
-$lblHint.Text = 'Only "Anvil" items can be removed here.'; $lblHint.ForeColor = [Drawing.Color]::DimGray
+$lblHint.Text = 'Anvil and hand-added apps can be removed.'; $lblHint.ForeColor = [Drawing.Color]::DimGray
 
 $grp = New-Object Windows.Forms.GroupBox; $grp.Text = 'Add an app'; $grp.Location = '606,90'; $grp.Size = '290,482'; $grp.Anchor = 'Top,Right,Bottom'
 $lblAdd = New-Object Windows.Forms.Label; $lblAdd.Text = 'Catalog name or GitHub address:'; $lblAdd.Location = '10,24'; $lblAdd.Size = '270,20'
@@ -177,8 +216,25 @@ $btnRefresh.Add_Click({ $form.Cursor = 'WaitCursor'; try { Update-View } finally
 $btnRemove.Add_Click({
     if ($lv.SelectedItems.Count -eq 0) { [void][Windows.Forms.MessageBox]::Show('Pick an item in the list first.', 'Anvil Manager'); return }
     $r = $lv.SelectedItems[0].Tag
+    if ($r.Kind -eq 'Other (removable)') {
+        $k = Get-KindleRoot
+        $listText = ($r.Paths | ForEach-Object { "  $_" }) -join "`r`n"
+        $ans = [Windows.Forms.MessageBox]::Show("'$($r.Name)' was added by hand, not by Anvil.`r`n`r`nThis permanently deletes these from the Kindle ($(Format-Size $r.Size)):`r`n$listText`r`n`r`nThere is no recycle bin. Continue?", 'Remove (added by hand)', 'YesNo', 'Warning')
+        if ($ans -ne 'Yes') { return }
+        $form.Cursor = 'WaitCursor'
+        try {
+            foreach ($p in $r.Paths) {
+                $full = Join-Path $k $p
+                # only ever inside extensions\, documents\ or mrpackages\
+                if ($p -notmatch '^(extensions|documents|mrpackages)\\[^\\]+') { continue }
+                if (Test-Path $full) { Remove-Item $full -Recurse -Force }
+            }
+            Update-View
+        } finally { $form.Cursor = 'Default' }
+        return
+    }
     if ($r.Kind -ne 'Anvil') {
-        [void][Windows.Forms.MessageBox]::Show("'$($r.Name)' was not installed by Anvil, so it is read-only here. Removing it could break your Kindle setup.", 'Anvil Manager')
+        [void][Windows.Forms.MessageBox]::Show("'$($r.Name)' is part of your Kindle or its jailbreak setup, so it is read-only here. Removing it could break things.", 'Anvil Manager')
         return
     }
     $ans = [Windows.Forms.MessageBox]::Show("Delete '$($r.Name)' from the Kindle and free $(Format-Size $r.Size)?", 'Remove', 'YesNo', 'Warning')

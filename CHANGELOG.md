@@ -3,6 +3,7 @@
 Newest first. Update this with every change.
 
 ## 0.4.0 - 2026-12-10
+- Manager now recognises apps added by hand: extensions, library scripts (`# Name:` scriptlets + data folder) and MR Package .bin files show as 'Other (removable)' and can be removed after a strong warning. Jailbreak/setup parts (Anvil, Disable Ads, KOReader, MR Installer, OTA rename tool, KUAL hotfix) stay protected. Every other top-level folder is listed read-only with its size so storage adds up (e.g. a 523 MB 'privacy' folder).
 - Reinstalled GnomeGames v1.1 after the Remove test.
 - On-device Remove confirmed working on the real Kindle (GnomeGames removed: folder, both shortcuts, record). Verified from the PC afterwards.
 - PC tool and Manager now forget an app's record when it was removed on the Kindle (`Sync-Records`), so the two sides stay in step.
