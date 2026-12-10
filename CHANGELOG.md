@@ -2,6 +2,12 @@
 
 Newest first. Update this with every change.
 
+## 0.3.0 - 2026-12-10
+- Anvil Manager (`anvil-gui.ps1`, open with `Anvil Manager.cmd`): window showing Kindle storage, every app with its size, Remove for Anvil-installed apps, and Preview-then-install from the catalog or any GitHub address. Other things on the Kindle (KOReader, MR Installer...) are listed read-only.
+- Fix: storage bar crashed (`[math]::Max` picked the 32-bit overload for a 3 GB size). Added `-Dump` and `-SelfTest` modes.
+- GnomeGames confirmed working on the Paperwhite 3.
+- KindleFetch / Anna's Archive tools: deliberately not bundled, catalogued or made one-click (see docs/notes.md).
+
 ## 0.2.0 - 2026-12-10
 - Installed GnomeGames v1.1 on the Paperwhite 3 (extension + 2 library shortcuts). Not yet confirmed working on the device.
 - Package records use the catalog short name, so `remove gnomegames` works.

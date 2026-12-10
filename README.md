@@ -8,6 +8,10 @@ Built and tested on a Paperwhite 3, firmware 5.16.2.1.1 (KUAL + MR Packages inst
 
 ## Use it
 
+**Easiest:** double-click `Anvil Manager.cmd`. It shows your Kindle's storage, what each app uses, lets you remove apps, and install new ones from the catalog or any GitHub address (with a preview first).
+
+Or use the command line:
+
 Plug the Kindle in (it must show up as a drive), open PowerShell in this folder:
 
 ```powershell

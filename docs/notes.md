@@ -21,3 +21,8 @@ branch is KindleForge 2 and says "Do not use this edition".
 ## Rules
 - Never bundle KindleFetch / pirated-book tools.
 - Read every `.sh` before installing; they run as root.
+
+## Decisions
+- 2026-12-10: GnomeGames works on the PW3 (first confirmed install).
+- 2026-12-10: KindleFetch is not added, not in the catalog, and the manager has no shortcut for it. It downloads from Anna's Archive, which hosts pirated books. Legal sources worth adding later: Project Gutenberg, Standard Ebooks, Internet Archive public-domain, library loans (Libby). KOReader can browse OPDS catalogs of these.
+
