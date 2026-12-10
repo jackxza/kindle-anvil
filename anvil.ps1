@@ -93,6 +93,13 @@ function Get-Plan([string]$dir) {
             }
         }
     }
+    # A KUAL extension may ship a library shortcut script (# Name: header). Copy it to documents too.
+    foreach ($p in @($plan | Where-Object { $_.Type -eq 'KUAL extension' })) {
+        foreach ($f in Get-ChildItem $p.Src -File -Filter *.sh -ErrorAction SilentlyContinue) {
+            $head = Get-Content $f.FullName -TotalCount 15 -ErrorAction SilentlyContinue
+            if ($head -match '^#\s*Name:') { $plan += New-Item2 $f.FullName "documents\$($f.Name)" 'library shortcut' }
+        }
+    }
     # de-duplicate by destination
     $seen = @{}; $out = @()
     foreach ($p in $plan) { if (-not $seen.ContainsKey($p.Dest)) { $seen[$p.Dest] = 1; $out += $p } }
@@ -153,7 +160,14 @@ function Expand-Safe($download, [string]$work) {
         if (-not $i.FullName.StartsWith($xFull)) { throw "Unsafe path in download: $($i.FullName)" }
     }
     $top = @(Get-ChildItem $x -Force)
-    if ($top.Count -eq 1 -and $top[0].PSIsContainer) { return $top[0].FullName }
+    if ($top.Count -eq 1 -and $top[0].PSIsContainer) {
+        $d = $top[0].FullName
+        # Only strip a wrapper folder. If the single folder IS the package (a KUAL extension)
+        # or is a known Kindle folder, keep it so it gets installed as itself.
+        $isPkg    = (Test-Path (Join-Path $d 'config.xml')) -and (Test-Path (Join-Path $d 'menu.json'))
+        $isLayout = @('extensions', 'documents', 'mrpackages') -contains $top[0].Name
+        if (-not $isPkg -and -not $isLayout) { return $d }
+    }
     return $xFull
 }
 
@@ -170,7 +184,7 @@ function Show-Plan($plan) {
     if ($scripts.Count -gt 0) {
         Say ''
         Say 'Shell scripts included (they run as ROOT on the Kindle when you use them):' Yellow
-        foreach ($s in $scripts) { Say "  $($s.Name)" Yellow }
+        foreach ($s in ($scripts | Select-Object -ExpandProperty Name -Unique)) { Say "  $s" Yellow }
     }
     Say ''
 }
@@ -187,7 +201,22 @@ function Save-Manifest($name, $repo, $tag, $plan) {
     $m | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $PkgDir "$name.json") -Encoding UTF8
 }
 
+function Get-Catalog {
+    $f = Join-Path $Root 'catalog.json'
+    if (Test-Path $f) { return @(Get-Content $f -Raw | ConvertFrom-Json) }
+    return @()
+}
+
+function Invoke-Browse {
+    Say 'Catalog (add one with: .\anvil.ps1 add <name>). All are untested on your Kindle unless marked in docs/notes.md.' Cyan
+    foreach ($c in Get-Catalog | Sort-Object category, name) {
+        Say ("  {0,-14} {1,-13} {2}" -f $c.name, $c.category, $c.desc)
+    }
+}
+
 function Invoke-Add([string]$text) {
+    $hit = Get-Catalog | Where-Object { $_.name -eq $text.ToLower() } | Select-Object -First 1
+    if ($hit) { Say "Catalog: $($hit.name) -> $($hit.repo)"; $text = $hit.repo }
     $repo = ConvertTo-Repo $text
     $name = $repo.Name.ToLower()
     $work = Join-Path $WorkDir $name
@@ -307,6 +336,7 @@ switch ($Command.ToLower()) {
     'add'     { if (-not $Target) { throw 'Usage: .\anvil.ps1 add <github url or owner/repo>' }; Invoke-Add $Target }
     'install' { if (-not $Target) { throw 'Usage: .\anvil.ps1 install <github url or owner/repo>' }; Invoke-Add $Target }
     'remove'  { if (-not $Target) { throw 'Usage: .\anvil.ps1 remove <name>' }; Invoke-Remove $Target }
+    'browse'  { Invoke-Browse }
     'list'    { Invoke-List }
     'update'  { Invoke-Update }
     'setup'   { Invoke-Setup }

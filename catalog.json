@@ -1,0 +1,12 @@
+[
+  { "name": "kwordle",      "repo": "crizmo/KWordle",                    "category": "Games",        "desc": "Wordle for the Kindle" },
+  { "name": "gnomegames",   "repo": "crazy-electron/GnomeGames4Kindle",  "category": "Games",        "desc": "Chess with a stronger AI, plus Minesweeper" },
+  { "name": "gambatte-k2",  "repo": "crazy-electron/gambatte-k2",        "category": "Games",        "desc": "Game Boy emulator (needs your own ROM files)" },
+  { "name": "illusionchess","repo": "penguins184/IllusionChess",         "category": "Games",        "desc": "Fast chess" },
+  { "name": "kanki",        "repo": "crizmo/KAnki",                      "category": "Productivity", "desc": "Anki-style flashcards" },
+  { "name": "kpomo",        "repo": "crizmo/KPomo",                      "category": "Productivity", "desc": "Pomodoro timer" },
+  { "name": "kterm",        "repo": "bfabiszewski/kterm",                "category": "Development",  "desc": "E-ink terminal" },
+  { "name": "kinamp",       "repo": "kbarni/KinAMP",                     "category": "Audio",        "desc": "Music player over Bluetooth" },
+  { "name": "lark",         "repo": "kbarni/LARKPlayer",                 "category": "Audio",        "desc": "Audiobook player over Bluetooth" },
+  { "name": "hotfixupdater","repo": "KindleTweaks/HotfixUpdater",        "category": "System",       "desc": "Updates the Universal hotfix on the Kindle. Read its warnings first." }
+]

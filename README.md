@@ -13,6 +13,8 @@ Plug the Kindle in (it must show up as a drive), open PowerShell in this folder:
 ```powershell
 .\anvil.ps1 status                                   # is the Kindle seen, what is installed
 .\anvil.ps1 setup                                    # put the Anvil + Disable Ads menus on the Kindle
+.\anvil.ps1 browse                                   # vetted apps with short names (catalog.json)
+.\anvil.ps1 add kwordle                              # install by short name
 .\anvil.ps1 add https://github.com/owner/repo        # any GitHub page. Shows a plan, asks "yes"
 .\anvil.ps1 add owner/repo -DryRun                   # preview only, touches nothing
 .\anvil.ps1 add owner/repo -Asset hf                 # pick one of several downloads
@@ -33,6 +35,8 @@ Just give `add` the GitHub address. Anvil works out where things go:
 | `.sh` with a `# Name:` line (plus a same-named folder) | `documents/` (shows in the library) |
 | `Update_*.bin` | `mrpackages/` (install with MR Installer) |
 | `documents/…`, `mrpackages/…` folders | same folder names |
+
+To add a favourite permanently, add a line to `catalog.json` (name, repo, category, desc).
 
 If it can't tell, it copies nothing and prints the layout. Add a rule in `Get-Plan`
 in `anvil.ps1`. Every install is recorded in `packages/<name>.json`.

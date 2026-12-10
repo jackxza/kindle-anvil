@@ -2,6 +2,14 @@
 
 Newest first. Update this with every change.
 
+## 0.2.0 - 2026-12-10
+- `catalog.json` + `anvil.ps1 browse`: short names (`add kwordle`) for vetted GitHub pages. KindleFetch deliberately not included.
+- Bug fix: a zip whose single folder is itself a KUAL extension (GnomeGames, Gambatte-K2) was unwrapped, so only the launcher scripts would have been installed. It now installs the whole extension folder.
+- KUAL extensions that ship a `# Name:` shortcut script also get it copied to `documents/` (as the authors instruct).
+- Script list in the plan is de-duplicated.
+- Looked at KPM: it is a package format shipped with the newer `hdnext` hotfix, not a downloadable app (no releases), so not installed on this Kindle.
+- Catalog entries are all untested on the Kindle (dry runs only).
+
 ## 0.1.0 - 2026-12-10
 - First version of `anvil.ps1`: add / list / update / remove / setup / status, `-DryRun`, `-Asset`, `-Yes`.
 - Layout detection for KUAL extensions, scriptlets (+ data folder), MRPI `.bin` packages.
